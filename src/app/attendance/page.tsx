@@ -20,6 +20,10 @@ function toSortedUniqueDates(records: AttendanceRecord[]) {
   );
 }
 
+function hasJoinedByDate(joinedOn: string, classDate: string) {
+  return new Date(joinedOn).getTime() <= new Date(classDate).getTime();
+}
+
 function nextAttendanceId(records: AttendanceRecord[]) {
   const maxId = records.reduce((max, record) => {
     const numeric = Number(record.id.replace("a-", ""));
@@ -119,6 +123,10 @@ export default function AttendancePage() {
     const additions: AttendanceRecord[] = [];
     let nextId = nextAttendanceId(records);
     for (const student of students) {
+      if (!hasJoinedByDate(student.joinedOn, newClassDate)) {
+        continue;
+      }
+
       additions.push({
         id: nextId,
         studentId: student.id,
@@ -150,6 +158,9 @@ export default function AttendancePage() {
       <h1 className="text-2xl font-bold text-zinc-900">Attendance</h1>
       <p className="mt-1 text-zinc-600">
         Date-wise attendance with all students in columns. Click any cell to edit P/A.
+      </p>
+      <p className="mt-1 text-xs text-zinc-500">
+        Legend: P = Present, A = Absent, × = Not joined yet for that date.
       </p>
       {error ? <p className="mt-2 text-sm text-rose-600">{error}</p> : null}
 
@@ -195,12 +206,17 @@ export default function AttendancePage() {
                   {dateFormatter.format(new Date(classDate))}
                 </td>
                 {students.map((student) => {
+                  const isApplicableForStudent = hasJoinedByDate(student.joinedOn, classDate);
                   const record = attendanceByStudentAndDate.get(`${student.id}-${classDate}`);
                   const isPresent = record?.status === "Present";
 
                   return (
                     <td key={`${student.id}-${classDate}`} className="px-3 py-2 text-center">
-                      {record ? (
+                      {!isApplicableForStudent ? (
+                        <span className="inline-flex rounded-full bg-zinc-200 px-2 py-1 text-xs font-medium text-zinc-600">
+                          ×
+                        </span>
+                      ) : record ? (
                         <button
                           type="button"
                           onClick={() => toggleAttendance(student.id, classDate)}

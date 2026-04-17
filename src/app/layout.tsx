@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
-import AppShell from "@/components/AppShell";
+import AppFrame from "@/components/AppFrame";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
-        <AppShell>{children}</AppShell>
+        <AppFrame>{children}</AppFrame>
       </body>
     </html>
   );
