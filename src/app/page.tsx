@@ -1,11 +1,44 @@
-import Link from "next/link";
-import { attendanceRecords, HOURLY_RATE_INR, invoices, students } from "@/lib/mockData";
+"use client";
 
-const presentCount = attendanceRecords.filter((record) => record.status === "Present").length;
-const pendingInvoices = invoices.filter((invoice) => invoice.status === "Pending").length;
-const totalInvoiceAmount = invoices.reduce((total, invoice) => total + invoice.amountInr, 0);
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { HOURLY_RATE_INR } from "@/lib/constants";
+import { getAttendanceRecords, getStudents } from "@/lib/firestoreData";
+import { AttendanceRecord, Student } from "@/types";
 
 export default function Home() {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadDashboardData() {
+      try {
+        const [loadedStudents, loadedAttendance] = await Promise.all([
+          getStudents(),
+          getAttendanceRecords(),
+        ]);
+        setStudents(loadedStudents);
+        setAttendanceRecords(loadedAttendance);
+      } catch (loadError) {
+        setError(
+          loadError instanceof Error ? loadError.message : "Failed to load dashboard from Firebase.",
+        );
+      }
+    }
+
+    void loadDashboardData();
+  }, []);
+
+  const presentCount = useMemo(
+    () => attendanceRecords.filter((record) => record.status === "Present").length,
+    [attendanceRecords],
+  );
+  const totalInvoiceAmount = useMemo(
+    () => attendanceRecords.reduce((sum, record) => sum + record.hours * HOURLY_RATE_INR, 0),
+    [attendanceRecords],
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
@@ -13,9 +46,10 @@ export default function Home() {
         <p className="mt-2 text-zinc-600">
           Manage students, attendance, and invoices at ₹{HOURLY_RATE_INR}/hour.
         </p>
+        {error ? <p className="mt-2 text-sm text-rose-600">{error}</p> : null}
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-zinc-500">Students</p>
           <p className="mt-2 text-3xl font-semibold">{students.length}</p>
@@ -23,10 +57,6 @@ export default function Home() {
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-zinc-500">Present Entries</p>
           <p className="mt-2 text-3xl font-semibold">{presentCount}</p>
-        </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-zinc-500">Pending Invoices</p>
-          <p className="mt-2 text-3xl font-semibold">{pendingInvoices}</p>
         </div>
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-zinc-500">Total Invoice Amount</p>

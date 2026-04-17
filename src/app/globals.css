@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5eee6;
+  --foreground: #1f2937;
 }
 
 @theme inline {
@@ -14,13 +14,33 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1a1b20;
+    --foreground: #eceff4;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(1200px 800px at 10% 15%, rgba(194, 142, 95, 0.28), transparent 55%),
+    radial-gradient(1000px 700px at 86% 22%, rgba(170, 198, 153, 0.26), transparent 56%),
+    radial-gradient(900px 650px at 30% 85%, rgba(215, 176, 140, 0.24), transparent 58%),
+    radial-gradient(760px 520px at 78% 82%, rgba(140, 170, 199, 0.2), transparent 58%),
+    repeating-linear-gradient(
+      -32deg,
+      rgba(97, 66, 46, 0.075) 0px,
+      rgba(97, 66, 46, 0.075) 2px,
+      rgba(255, 255, 255, 0.05) 2px,
+      rgba(255, 255, 255, 0.05) 11px
+    ),
+    repeating-linear-gradient(
+      37deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 2px,
+      rgba(97, 66, 46, 0.06) 2px,
+      rgba(97, 66, 46, 0.06) 10px
+    );
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }

@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      // Apply app access only on the named Firestore database.
+      // Current app has no auth yet. Keep open for now.
+      // Tighten this to request.auth != null after Firebase Auth integration.
+      allow read, write: if database == "crochet-by-saindhu";
+    }
+  }
+}
